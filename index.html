@@ -296,4 +296,111 @@
       return SCALE.find(s => rounded >= s.min) || SCALE[SCALE.length - 1];
     }
 
-    function renderSemesterCalendar() {
+        function renderSemesterCalendar() {
+      const now = new Date(), y = now.getFullYear();
+      const start = new Date(y, 0, 18), end = new Date(y, 5, 30);
+      let leftPairs = 456, status = 'До старта семестра';
+      if (now >= start && now <= end) {
+        leftPairs = 0;
+        for (let d = new Date(now); d <= end; d.setDate(d.getDate() + 1)) {
+          const day = d.getDay();
+          if (day >= 1 && day <= 4) leftPairs += 4;
+          else if (day === 5) leftPairs += 3;
+        }
+        status = `Идёт ~${Math.min(24, Math.floor((now - start) / 604800000) + 1)}-я из 24 недель`;
+      } else if (now > end) { leftPairs = 0; status = 'Семестр завершён'; }
+      document.getElementById('semesterInfo').innerHTML = `
+        <div class="badge">Статус: <b>${status}</b></div>
+        <div class="badge">График: <b>Пн–Чт (4), Пт (3)</b></div>
+        <div class="badge">Осталось общих пар: <b>~${leftPairs} из 456</b></div>`;
+    }
+
+    function initSubjectsUI() {
+      const sel = document.getElementById('subjectSelect');
+      sel.innerHTML = state.subjects.map((s, i) => `<option value="${i}" ${i === state.currentIdx ? 'selected' : ''}>${s.name}</option>`).join('');
+      loadCurrentSubject();
+    }
+
+    function loadCurrentSubject() {
+      const s = state.subjects[state.currentIdx];
+      document.getElementById('subjectName').value = s.name;
+      document.getElementById('grades').value = s.grades;
+      document.getElementById('target').value = s.target;
+      document.getElementById('leftLessons').value = s.leftLessons;
+      calculate();
+    }
+
+    function calculate() {
+      const s = state.subjects[state.currentIdx];
+      s.grades = document.getElementById('grades').value;
+      s.target = document.getElementById('target').value;
+      s.leftLessons = document.getElementById('leftLessons').value;
+      saveState();
+
+      const targetBase = Number(s.target), left = Number(s.leftLessons) || null;
+      const roundHalf = document.getElementById('roundHalf').checked;
+      const target = roundHalf ? targetBase - 0.5 : targetBase;
+      const { nums, absences } = parseGrades(s.grades);
+
+      document.getElementById('missedCount').value = `${absences} (не влияют на балл)`;
+      document.getElementById('countVal').textContent = `${nums.length} / ${absences}`;
+      const resBox = document.getElementById('results');
+
+      if (!nums.length) {
+        ['avgVal', 'letterVal', 'gpaVal', 'tradVal'].forEach(id => document.getElementById(id).textContent = '—');
+        resBox.innerHTML = '<div class="plan-item">Введи оценки. Буквы <b>«н»</b> не считаются как 0.</div>';
+        renderSummaryTable(); return;
+      }
+
+      const sum = nums.reduce((a, b) => a + b, 0), count = nums.length, avg = sum / count;
+      const info = getScaleInfo(roundHalf ? avg : Math.floor(avg));
+      document.getElementById('avgVal').textContent = avg.toFixed(2) + '%';
+      document.getElementById('letterVal').textContent = info.letter;
+      document.getElementById('gpaVal').textContent = info.gpa.toFixed(2);
+      document.getElementById('tradVal').textContent = info.trad;
+
+      let html = '';
+      if (avg >= target) {
+        html += `<div class="plan-item ok"><strong>Порог ${targetBase}% уже достигнут!</strong> Текущий балл: <b>${avg.toFixed(2)}%</b> (${info.letter}).</div>`;
+      } else {
+        let ok = false;
+        [100, 95, 90, 85, 80, 75].filter(g => g > target).forEach(g => {
+          const need = Math.ceil((count * target - sum) / (g - target));
+          if (need > 0 && need <= 60 && (!left || need <= left)) {
+            ok = true;
+            html += `<div class="plan-item">Нужно получить <b>${need}</b> оценок по <b>${g}%</b> → станет <b>${((sum + need * g) / (count + need)).toFixed(2)}%</b>.</div>`;
+          }
+        });
+        if (!ok) html += `<div class="plan-item bad"><strong>Выйти на ${targetBase}% не получится</strong>${left ? ` за оставшиеся ${left} пар(ы)` : ''}.</div>`;
+      }
+      resBox.innerHTML = html;
+      renderSummaryTable();
+    }
+
+    function renderSummaryTable() {
+      const roundHalf = document.getElementById('roundHalf').checked;
+      let gpaSum = 0, graded = 0;
+      document.getElementById('summaryBody').innerHTML = state.subjects.map((s, i) => {
+        const { nums, absences } = parseGrades(s.grades);
+        if (!nums.length) return `<tr class="${i === state.currentIdx ? 'active-row' : ''}" onclick="selectSubj(${i})"><td>${s.name}</td><td>0 / ${absences}</td><td>—</td><td>—</td><td>${s.target}%</td></tr>`;
+        const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
+        const info = getScaleInfo(roundHalf ? avg : Math.floor(avg));
+        gpaSum += info.gpa; graded++;
+        const cls = avg >= 90 ? 'pill-ok' : (avg >= 75 ? 'pill-mid' : 'pill-low');
+        return `<tr class="${i === state.currentIdx ? 'active-row' : ''}" onclick="selectSubj(${i})"><td>${s.name}</td><td>${nums.length} / ${absences}</td><td><span class="pill ${cls}">${avg.toFixed(2)}%</span></td><td><b>${info.letter}</b> (${info.gpa.toFixed(2)})</td><td>${s.target}%</td></tr>`;
+      }).join('');
+      document.getElementById('overallGpaBadge').textContent = graded ? `• Общий GPA: ${(gpaSum / graded).toFixed(2)}` : '';
+    }
+
+    window.selectSubj = i => { state.currentIdx = i; saveState(); initSubjectsUI(); };
+    document.getElementById('subjectSelect').onchange = e => selectSubj(Number(e.target.value));
+    document.getElementById('subjectName').oninput = e => { state.subjects[state.currentIdx].name = e.target.value || `Предмет ${state.currentIdx + 1}`; saveState(); initSubjectsUI(); };
+    ['grades', 'target', 'leftLessons', 'roundHalf'].forEach(id => document.getElementById(id).oninput = calculate);
+    document.getElementById('demoBtn').onclick = () => { document.getElementById('grades').value = '80 н 85 90 75 н 88 92 84 78 н 86 90 82 89 91'; calculate(); };
+    document.getElementById('clearBtn').onclick = () => { document.getElementById('grades').value = ''; document.getElementById('leftLessons').value = ''; calculate(); };
+
+    renderSemesterCalendar();
+    initSubjectsUI();
+  </script>
+</body>
+</html>
