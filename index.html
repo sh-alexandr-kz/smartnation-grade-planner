@@ -3,404 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SmartNation Планировщик — 2 курс (Оператор)</title>
+  <title>SmartNation Навигатор 4.0</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
-      --border: #334155;
+      --bg: #0b1120; --card: #151e32; --input: #0f172a;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+      --green: #22c55e; --yellow: #eab308; --red: #ef4444; --border: #26334d;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
+    body { margin: 0; padding: 12px 12px 78px; background: var(--bg); color: var(--text); display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 580px; }
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #111827;
+      border-top: 1px solid var(--border); display: flex; justify-content: center; gap: 4px; padding: 8px; z-index: 10;
     }
-    .container {
-      width: 100%;
-      max-width: 780px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    .nav button {
+      flex: 1; max-width: 145px; background: transparent; color: var(--muted);
+      border: 1px solid transparent; border-radius: 10px; padding: 8px 4px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    h1 { margin: 0 0 6px; font-size: 21px; }
-    h2 { margin: 24px 0 10px; font-size: 16px; color: #e2e8f0; }
-    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.4; }
-    .badge-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 18px;
+    .nav button.active { background: var(--card); color: var(--accent); border-color: var(--border); }
+    .page { display: none; }
+    .page.active { display: block; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 15px; margin-bottom: 12px; }
+    h1 { margin: 0 0 10px; font-size: 17px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    select, input, textarea {
+      width: 100%; background: var(--input); color: var(--text);
+      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+      font-size: 13px; margin-bottom: 10px;
     }
-    .badge {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 12px;
-      color: #cbd5e1;
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .hero { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .score-big { font-size: 32px; font-weight: 800; color: var(--accent); line-height: 1; }
+    .score-sub { font-size: 12px; color: var(--muted); margin-top: 5px; line-height: 1.35; }
+    .goals { display: grid; grid-template-columns: 1fr 1fr 1fr 74px; gap: 6px; margin-bottom: 12px; }
+    .goal-btn {
+      background: var(--input); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 4px; font-size: 12px; font-weight: 600; cursor: pointer; line-height: 1.25;
     }
-    .badge b { color: var(--accent); }
-    label { display: block; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
-    textarea, select, input {
-      width: 100%;
-      padding: 11px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: var(--text);
-      font-size: 14px;
-      margin-bottom: 14px;
+    .goal-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .goals input { margin-bottom: 0; padding: 7px 4px; text-align: center; font-weight: 700; }
+    .alert {
+      background: var(--input); border-left: 4px solid var(--accent);
+      border-radius: 8px; padding: 9px 11px; font-size: 13px; line-height: 1.4; margin-bottom: 8px;
     }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
-    @media (max-width: 580px) { .row, .row-3 { grid-template-columns: 1fr; } }
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 16px;
-      font-size: 13px;
-      color: #cbd5e1;
+    .alert.ok { border-left-color: var(--green); }
+    .alert.warn { border-left-color: var(--yellow); }
+    .alert.bad { border-left-color: var(--red); }
+    .subj-card { background: var(--input); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    .subj-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .btn-primary {
+      background: var(--accent); color: #0b1120; border: none; border-radius: 10px;
+      padding: 10px 14px; font-weight: 700; font-size: 13px; cursor: pointer; margin-bottom: 10px;
     }
-    .checkbox-row input { width: auto; margin: 0; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      background: #0f172a;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-      text-align: center;
+    .log-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 9px 11px; background: var(--input); border-radius: 8px;
+      margin-bottom: 6px; font-size: 13px; border: 1px solid var(--border);
     }
-    @media (max-width: 580px) { .stats { grid-template-columns: repeat(3, 1fr); } }
-    .stat-val { font-size: 18px; font-weight: 700; color: var(--accent); }
-    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
-    .plan-item {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 11px 14px;
-      margin-bottom: 9px;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .plan-item.warn { border-left-color: var(--yellow); }
-    .plan-item.ok { border-left-color: var(--green); }
-    .plan-item.bad { border-left-color: var(--red); }
-    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
-    button {
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 13px;
-    }
-    button:hover { border-color: var(--accent); }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: #0f172a;
-      border-radius: 12px;
-      overflow: hidden;
-      font-size: 13px;
-      border: 1px solid var(--border);
-    }
-    th, td {
-      padding: 10px 12px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    th { color: var(--muted); font-weight: 600; background: #162033; }
-    tr.active-row { background: rgba(56, 189, 248, 0.12); }
-    tr:hover { background: rgba(255, 255, 255, 0.04); cursor: pointer; }
-    .pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 600;
-      font-size: 12px;
-    }
-    .pill-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
-    .pill-mid { background: rgba(234, 179, 8, 0.2); color: #facc15; }
-    .pill-low { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+    .log-item.done { opacity: 0.55; text-decoration: line-through; }
+    .del-btn { background: none; border: none; color: var(--red); font-weight: 700; cursor: pointer; padding: 2px 6px; }
+    .chk-btn { background: none; border: 1px solid var(--border); color: var(--green); border-radius: 6px; cursor: pointer; padding: 2px 7px; font-size: 12px; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Планировщик оценок — 2 курс (Оператор)</h1>
-    <p class="sub">Семестр: <b>18 января — 30 июня</b> (24 недели • Пн–Чт: 4 пары, Пт: 3 пары = 19 пар/нед). Буква <b>«н»</b> не считается как 0.</p>
-
-    <div class="badge-bar" id="semesterInfo"></div>
-
-    <div class="row">
-      <div>
-        <label for="subjectSelect">Предмет (16 в зачёте):</label>
+  <div class="app">
+    <div id="page-calc" class="page active">
+      <div class="card">
+        <div style="font-size:11px; color:var(--accent); font-weight:700; margin-bottom:6px;" id="termBanner"></div>
+        <label for="subjectSelect">Предмет</label>
         <select id="subjectSelect"></select>
+        <div class="hero">
+          <div>
+            <div class="score-big" id="avgVal">—</div>
+            <div class="score-sub" id="metaVal">Нет оценок • н = 0 баллов</div>
+            <div class="score-sub" id="teacherMeta"></div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:20px; font-weight:700" id="letterVal">—</div>
+            <div class="score-sub" id="gpaVal">GPA —</div>
+          </div>
+        </div>
       </div>
-      <div>
-        <label for="subjectName">Переименовать текущий предмет:</label>
-        <input id="subjectName" type="text" placeholder="Название предмета" />
-      </div>
-    </div>
 
-    <label for="grades">Оценки из журнала (вставляй как есть: числа, пробелы, «н» — всё распознается):</label>
-    <textarea id="grades" rows="3" placeholder="Например: 85 н 90 78 н 82 88 95"></textarea>
-
-    <div class="actions">
-      <button type="button" id="demoBtn">Пример (13 оценок)</button>
-      <button type="button" id="clearBtn">Очистить предмет</button>
-    </div>
-
-    <div class="row-3">
-      <div>
-        <label for="target">Желаемый порог:</label>
-        <select id="target">
-          <option value="95">95% — A (4.0 / Отлично)</option>
-          <option value="90" selected>90% — A- (3.67 / Отлично)</option>
-          <option value="85">85% — B+ (3.33 / Хорошо)</option>
-          <option value="80">80% — B (3.0 / Хорошо)</option>
-          <option value="75">75% — B- (2.67 / Хорошо)</option>
-          <option value="70">70% — C+ (2.33 / Удовл.)</option>
-          <option value="65">65% — C (2.0 / Удовл.)</option>
-          <option value="60">60% — C- (1.67 / Удовл.)</option>
-          <option value="55">55% — D+ (1.33 / Удовл.)</option>
-          <option value="50">50% — D (1.0 / Удовл.)</option>
-        </select>
-      </div>
-      <div>
-        <label for="leftLessons">Сколько ещё пар будет по предмету:</label>
-        <input id="leftLessons" type="number" min="1" max="100" placeholder="Не ограничено" />
-      </div>
-      <div>
-        <label for="missedCount">Пропусков «н» (авто):</label>
-        <input id="missedCount" type="text" readonly value="0" />
+      <div class="card">
+        <label>Цель (выбери или впиши свой балл)</label>
+        <div class="goals">
+          <button type="button" class="goal-btn" data-val="50">50%<br>Зачёт</button>
+          <button type="button" class="goal-btn" data-val="70">70%<br>Стипендия</button>
+          <button type="button" class="goal-btn active" data-val="90">90%<br>Пятёрка</button>
+          <input type="number" id="customGoal" min="1" max="100" value="90" />
+        </div>
+        <label for="gradesInput">Оценки и пропуски (через пробел, «н» = 0)</label>
+        <textarea id="gradesInput" rows="2" placeholder="Например: 85 90 н 78 88"></textarea>
+        <div id="navOutput"></div>
       </div>
     </div>
 
-    <div class="checkbox-row">
-      <input type="checkbox" id="roundHalf" checked />
-      <label for="roundHalf" style="margin:0;">Учитывать округление .5 (например, 89.5% → 90%)</label>
+    <div id="page-subjects" class="page">
+      <div class="card">
+        <h1>Учебный год и семестр</h1>
+        <div class="row-2">
+          <div>
+            <label for="studyYear">Учебный год</label>
+            <input type="text" id="studyYear" placeholder="2026-2027" />
+          </div>
+          <div>
+            <label for="studySem">Семестр</label>
+            <select id="studySem">
+              <option value="1">1 семестр (осень)</option>
+              <option value="2">2 семестр (18 янв — 30 июн)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h1>Предметы, преподаватели и пары (25 слотов)</h1>
+        <div id="subjectsList"></div>
+      </div>
     </div>
 
-    <div class="stats">
-      <div><div class="stat-val" id="avgVal">—</div><div class="stat-lbl">Текущий %</div></div>
-      <div><div class="stat-val" id="letterVal">—</div><div class="stat-lbl">Буква</div></div>
-      <div><div class="stat-val" id="gpaVal">—</div><div class="stat-lbl">GPA</div></div>
-      <div><div class="stat-val" id="tradVal">—</div><div class="stat-lbl">Оценка</div></div>
-      <div><div class="stat-val" id="countVal">0</div><div class="stat-lbl">Оценок / «н»</div></div>
+    <div id="page-dates" class="page">
+      <div class="card">
+        <h1 id="dateSubjTitle">Журнал по датам</h1>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr auto; gap:8px; align-items:end;">
+          <div><label>Дата</label><input type="date" id="entryDate" /></div>
+          <div><label>Балл / «н»</label><input type="text" id="entryVal" placeholder="85 или н" /></div>
+          <button type="button" class="btn-primary" id="addDateBtn">+</button>
+        </div>
+        <div id="dateLogs"></div>
+      </div>
     </div>
 
-    <div id="results"></div>
-
-    <h2>Сводка по всем 16 предметам <span id="overallGpaBadge" style="color:var(--accent); font-weight:700;"></span></h2>
-    <table>
-      <thead>
-        <tr>
-          <th>Предмет</th>
-          <th>Оценок / «н»</th>
-          <th>Средний %</th>
-          <th>Буква (GPA)</th>
-          <th>Цель</th>
-        </tr>
-      </thead>
-      <tbody id="summaryBody"></tbody>
-    </table>
+    <div id="page-errors" class="page">
+      <div class="card">
+        <h1>Разбор ошибок и причин низкого балла</h1>
+        <label for="errSubj">Предмет</label>
+        <select id="errSubj"></select>
+        <label for="errText">Из-за чего упал балл (пропуск, несданная работа, тема)</label>
+        <input type="text" id="errText" placeholder="Например: Пропустил 2 пары по НВП (н = 0), нужно отработать" />
+        <button type="button" class="btn-primary" id="addErrBtn" style="width:100%">Записать ошибку</button>
+        <div id="errList"></div>
+      </div>
+    </div>
   </div>
+
+  <nav class="nav">
+    <button type="button" class="active" data-page="calc">Навигатор</button>
+    <button type="button" data-page="subjects">Предметы</button>
+    <button type="button" data-page="dates">По датам</button>
+    <button type="button" data-page="errors">Ошибки</button>
+  </nav>
 
   <script>
     const SCALE = [
-      { min: 95, letter: 'A',  gpa: 4.00, trad: 'Отлично' },
-      { min: 90, letter: 'A-', gpa: 3.67, trad: 'Отлично' },
-      { min: 85, letter: 'B+', gpa: 3.33, trad: 'Хорошо' },
-      { min: 80, letter: 'B',  gpa: 3.00, trad: 'Хорошо' },
-      { min: 75, letter: 'B-', gpa: 2.67, trad: 'Хорошо' },
-      { min: 70, letter: 'C+', gpa: 2.33, trad: 'Удовл.' },
-      { min: 65, letter: 'C',  gpa: 2.00, trad: 'Удовл.' },
-      { min: 60, letter: 'C-', gpa: 1.67, trad: 'Удовл.' },
-      { min: 55, letter: 'D+', gpa: 1.33, trad: 'Удовл.' },
-      { min: 50, letter: 'D',  gpa: 1.00, trad: 'Удовл.' },
-      { min: 0,  letter: 'F',  gpa: 0.00, trad: 'Неуд.' }
+      { min: 95, l: 'A', g: '4.00' }, { min: 90, l: 'A-', g: '3.67' },
+      { min: 85, l: 'B+', g: '3.33' }, { min: 80, l: 'B', g: '3.00' },
+      { min: 75, l: 'B-', g: '2.67' }, { min: 70, l: 'C+', g: '2.33' },
+      { min: 65, l: 'C', g: '2.00' }, { min: 60, l: 'C-', g: '1.67' },
+      { min: 55, l: 'D+', g: '1.33' }, { min: 50, l: 'D', g: '1.00' },
+      { min: 0, l: 'F', g: '0.00' }
     ];
-
-    const DEFAULT_SUBJECTS = [
-      '1. Физика',
-      '2. Литература',
-      '3. Русский язык',
-      '4. Биология',
-      '5. НВП',
-      '6. Графика и проектирование',
-      '7. ПО (Производственное обучение)',
-      '8. Модуль',
-      '9. Математика',
-      '10. Информатика',
-      '11. Казахский язык',
-      '12. Иностранный язык',
-      '13. История Казахстана',
-      '14. Химия',
-      '15. География',
-      '16. Физкультура'
+    const BASE_16 = [
+      'Физика', 'Литература', 'Русский язык', 'Биология',
+      'НВП', 'Графика и проектирование', 'ПО (Производственное обучение)', 'Модуль',
+      'Математика', 'Информатика', 'Казахский язык', 'Иностранный язык',
+      'История Казахстана', 'Химия', 'География', 'Физкультура'
     ];
-
-    const STORAGE_KEY = 'sn_operator_course2_v2';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
-      currentIdx: 0,
-      subjects: DEFAULT_SUBJECTS.map(name => ({
-        name,
-        grades: '',
-        target: '90',
-        leftLessons: ''
+    const KEY = 'sn_nav_v5';
+    let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
+      idx: 0, year: '2026-2027', sem: '2', errors: [],
+      subjects: Array.from({ length: 25 }, (_, i) => ({
+        name: BASE_16[i] || '', teacher: '', totalPairs: '', schedule: '', raw: '', target: 90, logs: []
       }))
     };
+    const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+    const getGrade = avg => SCALE.find(s => Math.round(avg) >= s.min) || SCALE[SCALE.length - 1];
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function parseGrades(raw) {
+    function parse(raw) {
       const tokens = (raw || '').trim().split(/[\s,;|\t\n]+/).filter(Boolean);
-      let absences = 0;
-      const nums = [];
-
-      tokens.forEach(tok => {
-        if (/^[нНnN]$/i.test(tok)) {
-          absences++;
-        } else {
-          const val = Number(tok.replace(',', '.'));
-          if (!isNaN(val) && val >= 0 && val <= 100) {
-            nums.push(val);
-          }
-        }
+      const scores = []; let nCount = 0;
+      tokens.forEach(t => {
+        if (/^[нНnN]$/i.test(t)) { scores.push(0); nCount++; }
+        else { const v = Number(t.replace(',', '.')); if (!isNaN(v) && v >= 0 && v <= 100) scores.push(v); }
       });
-      return { nums, absences };
+      return { scores, nCount };
     }
 
-    function getScaleInfo(score) {
-      const rounded = Math.round(score);
-      return SCALE.find(s => rounded >= s.min) || SCALE[SCALE.length - 1];
+    document.querySelectorAll('.nav button').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('page-' + btn.dataset.page).classList.add('active');
+        if (btn.dataset.page === 'subjects') renderSubjectsPage();
+        if (btn.dataset.page === 'dates') renderDatesPage();
+        if (btn.dataset.page === 'errors') renderErrorsPage();
+      };
+    });
+
+    function fillSelect(elId, selectedIdx) {
+      document.getElementById(elId).innerHTML = state.subjects.map((s, i) =>
+        `<option value="${i}" ${i === selectedIdx ? 'selected' : ''}>${i + 1}. ${s.name.trim() || '(Пустой слот)'}</option>`
+      ).join('');
     }
 
-        function renderSemesterCalendar() {
-      const now = new Date(), y = now.getFullYear();
-      const start = new Date(y, 0, 18), end = new Date(y, 5, 30);
-      let leftPairs = 456, status = 'До старта семестра';
-      if (now >= start && now <= end) {
-        leftPairs = 0;
-        for (let d = new Date(now); d <= end; d.setDate(d.getDate() + 1)) {
-          const day = d.getDay();
-          if (day >= 1 && day <= 4) leftPairs += 4;
-          else if (day === 5) leftPairs += 3;
-        }
-        status = `Идёт ~${Math.min(24, Math.floor((now - start) / 604800000) + 1)}-я из 24 недель`;
-      } else if (now > end) { leftPairs = 0; status = 'Семестр завершён'; }
-      document.getElementById('semesterInfo').innerHTML = `
-        <div class="badge">Статус: <b>${status}</b></div>
-        <div class="badge">График: <b>Пн–Чт (4), Пт (3)</b></div>
-        <div class="badge">Осталось общих пар: <b>~${leftPairs} из 456</b></div>`;
+    function syncGoalUI(val) {
+      document.getElementById('customGoal').value = val;
+      document.querySelectorAll('.goal-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.val) === val));
     }
 
-    function initSubjectsUI() {
-      const sel = document.getElementById('subjectSelect');
-      sel.innerHTML = state.subjects.map((s, i) => `<option value="${i}" ${i === state.currentIdx ? 'selected' : ''}>${s.name}</option>`).join('');
-      loadCurrentSubject();
+    function loadCalc() {
+      fillSelect('subjectSelect', state.idx);
+      const s = state.subjects[state.idx];
+      document.getElementById('termBanner').textContent = `Учебный год: ${state.year} • ${state.sem} семестр`;
+      document.getElementById('gradesInput').value = s.raw;
+      syncGoalUI(s.target);
+      updateCalc();
     }
 
-    function loadCurrentSubject() {
-      const s = state.subjects[state.currentIdx];
-      document.getElementById('subjectName').value = s.name;
-      document.getElementById('grades').value = s.grades;
-      document.getElementById('target').value = s.target;
-      document.getElementById('leftLessons').value = s.leftLessons;
-      calculate();
-    }
+    function updateCalc() {
+      const s = state.subjects[state.idx];
+      s.raw = document.getElementById('gradesInput').value;
+      save();
+      const { scores, nCount } = parse(s.raw);
+      const totalP = Number(s.totalPairs) || 0;
+      const leftP = totalP > 0 ? Math.max(0, totalP - scores.length) : null;
 
-    function calculate() {
-      const s = state.subjects[state.currentIdx];
-      s.grades = document.getElementById('grades').value;
-      s.target = document.getElementById('target').value;
-      s.leftLessons = document.getElementById('leftLessons').value;
-      saveState();
+      const tInfo = [
+        s.teacher ? `Преп.: ${s.teacher}` : '',
+        s.schedule ? `График: ${s.schedule}` : '',
+        totalP ? `Пар: ${scores.length}/${totalP} (ост. ${leftP})` : ''
+      ].filter(Boolean).join(' • ');
+      document.getElementById('teacherMeta').textContent = tInfo;
 
-      const targetBase = Number(s.target), left = Number(s.leftLessons) || null;
-      const roundHalf = document.getElementById('roundHalf').checked;
-      const target = roundHalf ? targetBase - 0.5 : targetBase;
-      const { nums, absences } = parseGrades(s.grades);
-
-      document.getElementById('missedCount').value = `${absences} (не влияют на балл)`;
-      document.getElementById('countVal').textContent = `${nums.length} / ${absences}`;
-      const resBox = document.getElementById('results');
-
-      if (!nums.length) {
-        ['avgVal', 'letterVal', 'gpaVal', 'tradVal'].forEach(id => document.getElementById(id).textContent = '—');
-        resBox.innerHTML = '<div class="plan-item">Введи оценки. Буквы <b>«н»</b> не считаются как 0.</div>';
-        renderSummaryTable(); return;
+      const out = document.getElementById('navOutput');
+      if (!scores.length) {
+        document.getElementById('avgVal').textContent = '—';
+        document.getElementById('letterVal').textContent = '—';
+        document.getElementById('gpaVal').textContent = 'GPA —';
+        document.getElementById('metaVal').textContent = 'Нет оценок • н = 0 баллов';
+        out.innerHTML = `<div class="alert">Введи оценки или «н» — навигатор покажет путь к цели и красную черту.</div>`;
+        return;
       }
 
-      const sum = nums.reduce((a, b) => a + b, 0), count = nums.length, avg = sum / count;
-      const info = getScaleInfo(roundHalf ? avg : Math.floor(avg));
-      document.getElementById('avgVal').textContent = avg.toFixed(2) + '%';
-      document.getElementById('letterVal').textContent = info.letter;
-      document.getElementById('gpaVal').textContent = info.gpa.toFixed(2);
-      document.getElementById('tradVal').textContent = info.trad;
+      const sum = scores.reduce((a, b) => a + b, 0), count = scores.length, avg = sum / count;
+      const info = getGrade(avg), target = s.target - 0.5;
+      document.getElementById('avgVal').textContent = avg.toFixed(1) + '%';
+      document.getElementById('letterVal').textContent = info.l;
+      document.getElementById('gpaVal').textContent = 'GPA ' + info.g;
+      document.getElementById('metaVal').textContent = `Записей: ${count} (пропусков «н»: ${nCount})`;
 
       let html = '';
+      const minNext = Math.ceil((count + 1) * target - sum);
+      if (minNext <= 0) html += `<div class="alert ok"><b>Красная черта:</b> даже при <b>0 («н»)</b> на следующей паре порог ${s.target}% удержится.</div>`;
+      else if (minNext <= 100) html += `<div class="alert warn"><b>Красная черта:</b> на следующей паре нельзя ниже <b>${minNext}%</b>, иначе упадёшь ниже ${s.target}%.</div>`;
+      else html += `<div class="alert bad"><b>Красная черта:</b> за одну пару до ${s.target}% ещё не дотянуть. Не допускай «н»!</div>`;
+
       if (avg >= target) {
-        html += `<div class="plan-item ok"><strong>Порог ${targetBase}% уже достигнут!</strong> Текущий балл: <b>${avg.toFixed(2)}%</b> (${info.letter}).</div>`;
+        html += `<div class="alert ok"><b>Цель ${s.target}% выполнена!</b> Держи планку не ниже ${s.target}%.</div>`;
       } else {
-        let ok = false;
-        [100, 95, 90, 85, 80, 75].filter(g => g > target).forEach(g => {
+        const gradesList = Array.from({ length: 11 }, (_, k) => 100 - k * 5).filter(g => g > target);
+        let any = false;
+        gradesList.forEach(g => {
           const need = Math.ceil((count * target - sum) / (g - target));
-          if (need > 0 && need <= 60 && (!left || need <= left)) {
-            ok = true;
-            html += `<div class="plan-item">Нужно получить <b>${need}</b> оценок по <b>${g}%</b> → станет <b>${((sum + need * g) / (count + need)).toFixed(2)}%</b>.</div>`;
+          if (need > 0 && need <= 60 && (leftP === null || need <= leftP)) {
+            any = true;
+            html += `<div class="alert">До <b>${s.target}%</b> нужно: <b>${need}</b> оценок по <b>${g}%</b>.</div>`;
           }
         });
-        if (!ok) html += `<div class="plan-item bad"><strong>Выйти на ${targetBase}% не получится</strong>${left ? ` за оставшиеся ${left} пар(ы)` : ''}.</div>`;
+        if (!any && leftP !== null) {
+          const maxAvg = ((sum + leftP * 100) / (count + leftP)).toFixed(1);
+          html += `<div class="alert bad">За оставшиеся <b>${leftP} пар(ы)</b> до ${s.target}% не дотянуть (максимум при сотках: <b>${maxAvg}%</b>).</div>`;
+        }
       }
-      resBox.innerHTML = html;
-      renderSummaryTable();
+      out.innerHTML = html;
     }
 
-    function renderSummaryTable() {
-      const roundHalf = document.getElementById('roundHalf').checked;
-      let gpaSum = 0, graded = 0;
-      document.getElementById('summaryBody').innerHTML = state.subjects.map((s, i) => {
-        const { nums, absences } = parseGrades(s.grades);
-        if (!nums.length) return `<tr class="${i === state.currentIdx ? 'active-row' : ''}" onclick="selectSubj(${i})"><td>${s.name}</td><td>0 / ${absences}</td><td>—</td><td>—</td><td>${s.target}%</td></tr>`;
-        const avg = nums.reduce((a, b) => a + b, 0) / nums.length;
-        const info = getScaleInfo(roundHalf ? avg : Math.floor(avg));
-        gpaSum += info.gpa; graded++;
-        const cls = avg >= 90 ? 'pill-ok' : (avg >= 75 ? 'pill-mid' : 'pill-low');
-        return `<tr class="${i === state.currentIdx ? 'active-row' : ''}" onclick="selectSubj(${i})"><td>${s.name}</td><td>${nums.length} / ${absences}</td><td><span class="pill ${cls}">${avg.toFixed(2)}%</span></td><td><b>${info.letter}</b> (${info.gpa.toFixed(2)})</td><td>${s.target}%</td></tr>`;
+    function renderSubjectsPage() {
+      document.getElementById('studyYear').value = state.year;
+      document.getElementById('studySem').value = state.sem;
+      document.getElementById('subjectsList').innerHTML = state.subjects.map((s, i) => {
+        const { scores } = parse(s.raw);
+        const avg = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) + '%' : '—';
+        return `<div class="subj-card"><div class="subj-head"><span>Слот №${i + 1}</span><span>Текущий балл: ${avg}</span></div><input type="text" value="${s.name}" placeholder="Название предмета" onchange="updSubj(${i},'name',this.value)" /><div class="row-2"><input type="text" value="${s.teacher}" placeholder="Преподаватель" onchange="updSubj(${i},'teacher',this.value)" /><input type="number" value="${s.totalPairs}" placeholder="Пар в семестре" onchange="updSubj(${i},'totalPairs',this.value)" /></div><input type="text" style="margin-bottom:0" value="${s.schedule}" placeholder="График (напр. Пн 2 пара, Пт 1 пара)" onchange="updSubj(${i},'schedule',this.value)" /></div>`;
       }).join('');
-      document.getElementById('overallGpaBadge').textContent = graded ? `• Общий GPA: ${(gpaSum / graded).toFixed(2)}` : '';
+    }
+    window.updSubj = (i, key, val) => { state.subjects[i][key] = val; save(); fillSelect('subjectSelect', state.idx); };
+
+    function renderDatesPage() {
+      const s = state.subjects[state.idx];
+      document.getElementById('dateSubjTitle').textContent = `По датам: ${s.name || 'Предмет ' + (state.idx + 1)}`;
+      const box = document.getElementById('dateLogs');
+      if (!s.logs.length) { box.innerHTML = `<div class="alert">Записей по датам пока нет.</div>`; return; }
+      const days = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+      box.innerHTML = s.logs.map((x, idx) => {
+        const d = new Date(x.date);
+        const p = (d.getDay() >= 1 && d.getDay() <= 4) ? '4 пары' : (d.getDay() === 5 ? '3 пары' : 'вых.');
+        return `<div class="log-item"><span><b>${x.date}</b> (${days[d.getDay()]}, ${p})</span><span><b>${x.val}</b> <button class="del-btn" onclick="delLog(${idx})">✕</button></span></div>`;
+      }).join('');
     }
 
-    window.selectSubj = i => { state.currentIdx = i; saveState(); initSubjectsUI(); };
-    document.getElementById('subjectSelect').onchange = e => selectSubj(Number(e.target.value));
-    document.getElementById('subjectName').oninput = e => { state.subjects[state.currentIdx].name = e.target.value || `Предмет ${state.currentIdx + 1}`; saveState(); initSubjectsUI(); };
-    ['grades', 'target', 'leftLessons', 'roundHalf'].forEach(id => document.getElementById(id).oninput = calculate);
-    document.getElementById('demoBtn').onclick = () => { document.getElementById('grades').value = '80 н 85 90 75 н 88 92 84 78 н 86 90 82 89 91'; calculate(); };
-    document.getElementById('clearBtn').onclick = () => { document.getElementById('grades').value = ''; document.getElementById('leftLessons').value = ''; calculate(); };
+    function renderErrorsPage() {
+      fillSelect('errSubj', state.idx);
+      const box = document.getElementById('errList');
+      if (!state.errors.length) { box.innerHTML = `<div class="alert">Пока нет записанных ошибок — фиксируй здесь пропуски и долги, которые тянут балл вниз.</div>`; return; }
+      box.innerHTML = state.errors.map((e, i) => `<div class="log-item ${e.done ? 'done' : ''}"><div><div style="font-size:11px; color:var(--accent); font-weight:700">${e.subjName}</div><div>${e.text}</div></div><div style="display:flex; gap:4px"><button class="chk-btn" onclick="toggleErr(${i})">${e.done ? '↺' : '✓'}</button><button class="del-btn" onclick="delErr(${i})">✕</button></div></div>`).join('');
+    }
 
-    renderSemesterCalendar();
-    initSubjectsUI();
+    document.getElementById('addErrBtn').onclick = () => {
+      const idx = Number(document.getElementById('errSubj').value);
+      const text = document.getElementById('errText').value.trim();
+      if (!text) return;
+      state.errors.unshift({ subjName: state.subjects[idx].name || `Предмет ${idx + 1}`, text, done: false });
+      save(); document.getElementById('errText').value = ''; renderErrorsPage();
+    };
+    window.toggleErr = i => { state.errors[i].done = !state.errors[i].done; save(); renderErrorsPage(); };
+    window.delErr = i => { state.errors.splice(i, 1); save(); renderErrorsPage(); };
+
+    document.getElementById('addDateBtn').onclick = () => {
+      const date = document.getElementById('entryDate').value, val = document.getElementById('entryVal').value.trim();
+      if (!date || !val) return;
+      const s = state.subjects[state.idx];
+      s.logs.push({ date, val }); s.logs.sort((a, b) => a.date.localeCompare(b.date));
+      s.raw = s.logs.map(x => x.val).join(' ');
+      save(); document.getElementById('entryVal').value = ''; renderDatesPage(); updateCalc();
+    };
+    window.delLog = idx => {
+      const s = state.subjects[state.idx];
+      s.logs.splice(idx, 1); s.raw = s.logs.map(x => x.val).join(' ');
+      save(); renderDatesPage(); updateCalc();
+    };
+
+    document.getElementById('studyYear').oninput = e => { state.year = e.target.value; save(); };
+    document.getElementById('studySem').onchange = e => { state.sem = e.target.value; save(); };
+    document.getElementById('subjectSelect').onchange = e => { state.idx = Number(e.target.value); save(); loadCalc(); };
+    document.getElementById('gradesInput').oninput = updateCalc;
+    document.querySelectorAll('.goal-btn').forEach(b => {
+      b.onclick = () => { state.subjects[state.idx].target = Number(b.dataset.val); save(); loadCalc(); };
+    });
+    document.getElementById('customGoal').oninput = e => {
+      const v = Math.min(100, Math.max(1, Number(e.target.value) || 50));
+      state.subjects[state.idx].target = v; save(); syncGoalUI(v); updateCalc();
+    };
+    document.getElementById('entryDate').valueAsDate = new Date();
+    loadCalc();
   </script>
 </body>
 </html>
+
