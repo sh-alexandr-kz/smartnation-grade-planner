@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartNation Планировщик — 2 курс (Оператор)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --red: #ef4444;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 780px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 21px; }
+    h2 { margin: 24px 0 10px; font-size: 16px; color: #e2e8f0; }
+    p.sub { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.4; }
+    .badge-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .badge {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .badge b { color: var(--accent); }
+    label { display: block; font-size: 13px; margin-bottom: 6px; color: #cbd5e1; }
+    textarea, select, input {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 580px) { .row, .row-3 { grid-template-columns: 1fr; } }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .checkbox-row input { width: auto; margin: 0; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    @media (max-width: 580px) { .stats { grid-template-columns: repeat(3, 1fr); } }
+    .stat-val { font-size: 18px; font-weight: 700; color: var(--accent); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .plan-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 14px;
+      margin-bottom: 9px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .plan-item.warn { border-left-color: var(--yellow); }
+    .plan-item.ok { border-left-color: var(--green); }
+    .plan-item.bad { border-left-color: var(--red); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover { border-color: var(--accent); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #0f172a;
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 13px;
+      border: 1px solid var(--border);
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; background: #162033; }
+    tr.active-row { background: rgba(56, 189, 248, 0.12); }
+    tr:hover { background: rgba(255, 255, 255, 0.04); cursor: pointer; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    .pill-ok { background: rgba(34, 197, 94, 0.2); color: #4ade80; }
+    .pill-mid { background: rgba(234, 179, 8, 0.2); color: #facc15; }
+    .pill-low { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Планировщик оценок — 2 курс (Оператор)</h1>
+    <p class="sub">Семестр: <b>18 января — 30 июня</b> (24 недели • Пн–Чт: 4 пары, Пт: 3 пары = 19 пар/нед). Буква <b>«н»</b> не считается как 0.</p>
+
+    <div class="badge-bar" id="semesterInfo"></div>
+
+    <div class="row">
+      <div>
+        <label for="subjectSelect">Предмет (16 в зачёте):</label>
+        <select id="subjectSelect"></select>
+      </div>
+      <div>
+        <label for="subjectName">Переименовать текущий предмет:</label>
+        <input id="subjectName" type="text" placeholder="Название предмета" />
+      </div>
+    </div>
+
+    <label for="grades">Оценки из журнала (вставляй как есть: числа, пробелы, «н» — всё распознается):</label>
+    <textarea id="grades" rows="3" placeholder="Например: 85 н 90 78 н 82 88 95"></textarea>
+
+    <div class="actions">
+      <button type="button" id="demoBtn">Пример (13 оценок)</button>
+      <button type="button" id="clearBtn">Очистить предмет</button>
+    </div>
+
+    <div class="row-3">
+      <div>
+        <label for="target">Желаемый порог:</label>
+        <select id="target">
+          <option value="95">95% — A (4.0 / Отлично)</option>
+          <option value="90" selected>90% — A- (3.67 / Отлично)</option>
+          <option value="85">85% — B+ (3.33 / Хорошо)</option>
+          <option value="80">80% — B (3.0 / Хорошо)</option>
+          <option value="75">75% — B- (2.67 / Хорошо)</option>
+          <option value="70">70% — C+ (2.33 / Удовл.)</option>
+          <option value="65">65% — C (2.0 / Удовл.)</option>
+          <option value="60">60% — C- (1.67 / Удовл.)</option>
+          <option value="55">55% — D+ (1.33 / Удовл.)</option>
+          <option value="50">50% — D (1.0 / Удовл.)</option>
+        </select>
+      </div>
+      <div>
+        <label for="leftLessons">Сколько ещё пар будет по предмету:</label>
+        <input id="leftLessons" type="number" min="1" max="100" placeholder="Не ограничено" />
+      </div>
+      <div>
+        <label for="missedCount">Пропусков «н» (авто):</label>
+        <input id="missedCount" type="text" readonly value="0" />
+      </div>
+    </div>
+
+    <div class="checkbox-row">
+      <input type="checkbox" id="roundHalf" checked />
+      <label for="roundHalf" style="margin:0;">Учитывать округление .5 (например, 89.5% → 90%)</label>
+    </div>
+
+    <div class="stats">
+      <div><div class="stat-val" id="avgVal">—</div><div class="stat-lbl">Текущий %</div></div>
+      <div><div class="stat-val" id="letterVal">—</div><div class="stat-lbl">Буква</div></div>
+      <div><div class="stat-val" id="gpaVal">—</div><div class="stat-lbl">GPA</div></div>
+      <div><div class="stat-val" id="tradVal">—</div><div class="stat-lbl">Оценка</div></div>
+      <div><div class="stat-val" id="countVal">0</div><div class="stat-lbl">Оценок / «н»</div></div>
+    </div>
+
+    <div id="results"></div>
+
+    <h2>Сводка по всем 16 предметам <span id="overallGpaBadge" style="color:var(--accent); font-weight:700;"></span></h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Предмет</th>
+          <th>Оценок / «н»</th>
+          <th>Средний %</th>
+          <th>Буква (GPA)</th>
+          <th>Цель</th>
+        </tr>
+      </thead>
+      <tbody id="summaryBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const SCALE = [
+      { min: 95, letter: 'A',  gpa: 4.00, trad: 'Отлично' },
+      { min: 90, letter: 'A-', gpa: 3.67, trad: 'Отлично' },
+      { min: 85, letter: 'B+', gpa: 3.33, trad: 'Хорошо' },
+      { min: 80, letter: 'B',  gpa: 3.00, trad: 'Хорошо' },
+      { min: 75, letter: 'B-', gpa: 2.67, trad: 'Хорошо' },
+      { min: 70, letter: 'C+', gpa: 2.33, trad: 'Удовл.' },
+      { min: 65, letter: 'C',  gpa: 2.00, trad: 'Удовл.' },
+      { min: 60, letter: 'C-', gpa: 1.67, trad: 'Удовл.' },
+      { min: 55, letter: 'D+', gpa: 1.33, trad: 'Удовл.' },
+      { min: 50, letter: 'D',  gpa: 1.00, trad: 'Удовл.' },
+      { min: 0,  letter: 'F',  gpa: 0.00, trad: 'Неуд.' }
+    ];
+
+    const DEFAULT_SUBJECTS = [
+      '1. Физика',
+      '2. Литература',
+      '3. Русский язык',
+      '4. Биология',
+      '5. НВП',
+      '6. Графика и проектирование',
+      '7. ПО (Производственное обучение)',
+      '8. Модуль',
+      '9. Математика',
+      '10. Информатика',
+      '11. Казахский язык',
+      '12. Иностранный язык',
+      '13. История Казахстана',
+      '14. Химия',
+      '15. География',
+      '16. Физкультура'
+    ];
+
+    const STORAGE_KEY = 'sn_operator_course2_v2';
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      currentIdx: 0,
+      subjects: DEFAULT_SUBJECTS.map(name => ({
+        name,
+        grades: '',
+        target: '90',
+        leftLessons: ''
+      }))
+    };
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function parseGrades(raw) {
+      const tokens = (raw || '').trim().split(/[\s,;|\t\n]+/).filter(Boolean);
+      let absences = 0;
+      const nums = [];
+
+      tokens.forEach(tok => {
+        if (/^[нНnN]$/i.test(tok)) {
+          absences++;
+        } else {
+          const val = Number(tok.replace(',', '.'));
+          if (!isNaN(val) && val >= 0 && val <= 100) {
+            nums.push(val);
+          }
+        }
+      });
+      return { nums, absences };
+    }
+
+    function getScaleInfo(score) {
+      const rounded = Math.round(score);
+      return SCALE.find(s => rounded >= s.min) || SCALE[SCALE.length - 1];
+    }
+
+    function renderSemesterCalendar() {
